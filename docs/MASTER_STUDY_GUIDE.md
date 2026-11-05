@@ -608,3 +608,4 @@ Here are the exact deep-dive questions senior engineers, tech leads, and hiring 
 > 1. **Dictionary Memory Footprint**: Loading all unique vocabulary terms into RAM (`dict.bin`) would consume several gigabytes. We would partition the vocabulary using a Finite State Transducer (FST) or B-Tree disk index.
 > 2. **Postings List Size**: Postings lists would exceed available RAM. We would implement Elias-Fano or SIMD-PForDelta compression to reduce postings size by 80–90%.
 > 3. **Distributed Sharding**: We would shard the corpus across a cluster of worker nodes by `doc_id` (document sharding). A coordinator node would broadcast the query, and each shard would compute its local Min-Heap Top-K before the coordinator merges the final results in a $K$-way heap merge."*
+
