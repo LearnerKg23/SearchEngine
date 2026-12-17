@@ -76,6 +76,9 @@ bool test_snake_case_splitting() {
     TEST_ASSERT(scream[1] == "buffer", "parts[1] should be buffer");
     TEST_ASSERT(scream[2] == "size", "parts[2] should be size");
 
+    auto cap_start = Tokenizer::split_identifier("Search");
+    TEST_ASSERT(cap_start.size() == 1 && cap_start[0] == "search", "Single capitalized word should safely normalize to 'search'");
+
     std::cout << "\033[1;32m[PASS]\033[0m test_snake_case_splitting\n";
     return true;
 }
@@ -127,6 +130,10 @@ bool test_query_tokenization() {
     TEST_ASSERT(terms[3] == "OR", "terms[3] should be 'OR'");
     TEST_ASSERT(terms[4] == "NOT", "terms[4] should be 'NOT'");
     TEST_ASSERT(terms[5] == "vector", "terms[5] should be 'vector'");
+
+    auto grouped = tokenizer.tokenize_query("(search OR engine) AND NOT database");
+    TEST_ASSERT(grouped.size() == 8, "Grouped query should tokenize into 8 elements");
+    TEST_ASSERT(grouped[0] == "(" && grouped[4] == ")", "Parentheses should be preserved");
 
     std::cout << "\033[1;32m[PASS]\033[0m test_query_tokenization\n";
     return true;

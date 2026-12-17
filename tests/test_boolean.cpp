@@ -104,6 +104,22 @@ bool test_full_query_execution() {
     TEST_ASSERT(res_phrase.size() == 2, "\"high performance\" must match doc 0 and doc 2");
     TEST_ASSERT(res_phrase[0].doc_id == 0 && res_phrase[1].doc_id == 2, "Phrase matches mismatch");
 
+    // 5. Unary NOT Query: "NOT database" -> only Doc 0
+    auto res_unary_not = parser.execute("NOT database");
+    TEST_ASSERT(res_unary_not.size() == 1 && res_unary_not[0].doc_id == 0, "NOT database must match only Doc 0");
+
+    // 6. Parentheses & Precedence: "(search OR high) AND database" -> Doc 1 and Doc 2
+    auto res_paren = parser.execute("(search OR high) AND database");
+    TEST_ASSERT(res_paren.size() == 2 && res_paren[0].doc_id == 1 && res_paren[1].doc_id == 2,
+                "Parenthesized boolean query failed");
+
+    // 7. Positive terms extraction excludes negated terms & includes phrase terms
+    auto pos_not = parser.extract_positive_terms("engine NOT database");
+    TEST_ASSERT(pos_not.size() == 1 && pos_not[0] == "engine", "NOT term must be excluded from positive terms");
+    auto pos_phrase = parser.extract_positive_terms("\"high performance\"");
+    TEST_ASSERT(pos_phrase.size() == 2 && pos_phrase[0] == "high" && pos_phrase[1] == "performance",
+                "Phrase words must be included in positive terms");
+
     std::cout << "\033[1;32m[PASS]\033[0m test_full_query_execution\n";
     return true;
 }

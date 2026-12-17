@@ -314,3 +314,4 @@ When discussing this problem statement in systems engineering interviews, summar
    - $O(N \log K)$ Min-Heap Top-K ranking keeping candidates in CPU L1 cache.
    - In-memory Prefix Trie pre-caching suggestions for 1.7 $\mu s$ autocomplete.
    - FNV-1a content hash manifest and $O(1)$ soft-deletion tombstones for instant incremental updates.
+

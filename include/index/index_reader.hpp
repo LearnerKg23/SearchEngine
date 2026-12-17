@@ -2,9 +2,20 @@
 #include "common/types.hpp"
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include <fstream>
 #include <cstdint>
+#ifndef _WIN32
+#include <mutex>
+#endif
+
+struct DocumentRecord {
+    doc_id_t id;
+    std::string path;
+    uint32_t length;
+    uint64_t timestamp;
+};
 
 struct TermRecord {
     uint32_t doc_frequency;
@@ -39,6 +50,14 @@ public:
     // Returns list of all indexed vocabulary terms
     std::vector<std::string> get_all_terms() const;
 
+    // Returns sorted list of all indexed document IDs and full document metadata
+    std::vector<doc_id_t> get_all_doc_ids() const;
+    std::vector<DocumentRecord> get_all_documents() const;
+
+    // Returns true if the term appeared as a code definition in doc_id
+    bool is_code_definition(doc_id_t doc_id, const std::string& term) const;
+    const std::unordered_set<std::string>& get_doc_definitions(doc_id_t doc_id) const;
+
     static constexpr uint32_t MAGIC_BYTES = 0x53454152; // "SEAR"
     static constexpr uint16_t FORMAT_VERSION = 1;
 
@@ -58,6 +77,10 @@ private:
         uint64_t timestamp;
     };
     std::unordered_map<doc_id_t, DocMeta> doc_table_;
+    std::unordered_map<doc_id_t, std::unordered_set<std::string>> doc_definitions_;
 
     std::ifstream postings_stream_;
+#ifndef _WIN32
+    mutable std::mutex postings_mutex_;
+#endif
 };

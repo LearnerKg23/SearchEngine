@@ -85,7 +85,7 @@ std::vector<std::string> Tokenizer::split_identifier(const std::string& identifi
             }
         }
         // Acronym boundary: e.g. 'XMLHttp' -> 'XML' and 'Http'
-        else if (i + 1 < identifier.size() &&
+        else if (i > 0 && i + 1 < identifier.size() &&
                  std::isupper(static_cast<unsigned char>(c)) &&
                  std::isupper(static_cast<unsigned char>(identifier[i - 1])) &&
                  std::islower(static_cast<unsigned char>(identifier[i + 1]))) {
@@ -185,6 +185,13 @@ std::vector<std::string> Tokenizer::tokenize_query(const std::string& query) con
         }
         if (i >= n) break;
 
+        // Parentheses for grouped boolean expressions
+        if (query[i] == '(' || query[i] == ')') {
+            terms.emplace_back(1, query[i]);
+            i++;
+            continue;
+        }
+
         // Quoted phrase
         if (query[i] == '"') {
             size_t start = ++i;
@@ -201,7 +208,8 @@ std::vector<std::string> Tokenizer::tokenize_query(const std::string& query) con
 
         // Normal term or operator (AND, OR, NOT)
         size_t start = i;
-        while (i < n && !std::isspace(static_cast<unsigned char>(query[i])) && query[i] != '"') {
+        while (i < n && !std::isspace(static_cast<unsigned char>(query[i])) &&
+               query[i] != '"' && query[i] != '(' && query[i] != ')') {
             i++;
         }
         std::string raw = query.substr(start, i - start);

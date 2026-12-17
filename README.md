@@ -36,7 +36,14 @@ A local, high-performance document and code search engine built from scratch in 
 
 ## 🌐 Live Web Deployment
 
-You can deploy this search engine for free with Docker to **Render**, **Railway**, or **Google Cloud Run**:
+### Option A: Deploy to Vercel (Web UI + Serverless Search API)
+This repository includes [`vercel.json`](vercel.json) and serverless API handlers in `api/` (`api/search.js`, `api/autocomplete.js`, `api/stats.js`, `api/documents.js`, `api/delete.js`) so the dashboard UI and search endpoints run directly on Vercel:
+1. Go to [Vercel](https://vercel.com) and import `LearnerKg23/SearchEngine`.
+2. Vercel detects `vercel.json` (`outputDirectory: "web"` + `api/*.js` serverless functions) automatically.
+3. Click **Deploy** to get a live `https://*.vercel.app` URL.
+
+### Option B: Deploy Full C++ Engine on Render / Docker
+You can also deploy the native C++ HTTP server with Docker to **Render**, **Railway**, or **Google Cloud Run**:
 
 ### Option A: 1-Click Deploy on Render
 1. Go to [Render.com](https://render.com) and create a free account.
@@ -45,7 +52,7 @@ You can deploy this search engine for free with Docker to **Render**, **Railway*
 4. Render automatically detects the [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml).
 5. Click **Deploy Web Service**. You will receive a live URL: `https://searchengine-xxxx.onrender.com`!
 
-### Option B: Deploy with Docker Locally
+### Option C: Deploy with Docker Locally
 ```bash
 # Build the container
 docker build -t searchengine .

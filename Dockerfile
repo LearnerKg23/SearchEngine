@@ -7,7 +7,8 @@ WORKDIR /app
 COPY include/ ./include/
 COPY src/ ./src/
 COPY web/ ./web/
-COPY CMakeLists.txt ./
+COPY milestones/ ./milestones/
+COPY README.md CMakeLists.txt ./
 
 # Compile with modern C++17 and -O3 optimizations
 RUN g++ -std=c++17 -O3 -Iinclude \
@@ -32,6 +33,10 @@ WORKDIR /app
 
 COPY --from=builder /app/server /app/server
 COPY web/ /app/web/
+COPY include/ /app/include/
+COPY src/ /app/src/
+COPY milestones/ /app/milestones/
+COPY README.md /app/README.md
 
 ENV PORT=8080
 EXPOSE 8080

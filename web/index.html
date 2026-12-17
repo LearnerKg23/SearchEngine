@@ -3,906 +3,2022 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SearchEngine // High-Performance C++ Code Search</title>
+  <title>SearchEngine | C++ Code &amp; Document Search Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-warm: #F4EFE6;
-      --bg-cream-tint: #FAF6EF;
-      --card-bg: #FFFFFF;
-      --primary-green: #48A868;
-      --primary-green-hover: #3E945A;
-      --green-subtle: #EBF7EE;
-      --green-border: rgba(72, 168, 104, 0.25);
-      --text-dark: #121517;
-      --text-body: #4B5259;
-      --text-muted: #858C94;
-      --border-warm: rgba(24, 28, 33, 0.08);
-      --border-subtle: rgba(24, 28, 33, 0.04);
-      --code-bg: #161A1D;
-      --shadow-sm: 0 4px 12px rgba(35, 29, 20, 0.04);
-      --shadow-md: 0 12px 36px rgba(35, 29, 20, 0.06);
-      --shadow-lg: 0 20px 48px rgba(35, 29, 20, 0.09);
+      --bg-canvas: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-muted: #F8FAFC;
+      --border: #E8EDF4;
+      --border-strong: #D6DFEB;
+      --text-primary: #18202C;
+      --text-secondary: #5B6678;
+      --text-muted: #8E99AA;
+
+      --amber: #E89238;
+      --amber-deep: #D97A22;
+      --amber-gradient: linear-gradient(135deg, #F3A148 0%, #DF7D26 100%);
+      --amber-soft: #FFF4E8;
+      --amber-border: rgba(232, 146, 56, 0.35);
+
+      --green: #10B981;
+      --green-soft: #ECFDF5;
+      --coral: #E06C65;
+      --coral-soft: #FEF2F2;
+      --indigo: #5B6BE1;
+      --indigo-soft: #EEF2FF;
+      --purple: #9B5DE5;
+
+      --code-bg: #161B22;
+      --code-text: #E6EDF3;
+
+      --shadow-card: 0 4px 20px rgba(18, 30, 49, 0.045);
+      --shadow-amber: 0 8px 18px rgba(223, 125, 38, 0.28);
+      --shadow-float: 0 14px 32px rgba(18, 30, 49, 0.10);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
       --radius-pill: 9999px;
-      --radius-card: 24px;
-      --radius-inner: 16px;
+      --sidebar-w: 248px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
 
     body {
-      background-color: var(--bg-warm);
-      color: var(--text-dark);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0 24px 80px 24px;
-      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Header Navigation */
-    header.site-header {
-      width: 100%;
-      max-width: 1140px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 28px 0;
-      margin-bottom: 32px;
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 2px solid var(--amber-deep);
+      outline-offset: 2px;
     }
 
-    .brand-group {
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--amber-gradient);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-amber);
+      flex-shrink: 0;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-group-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 12px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-block-size: 40px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    .nav-btn[aria-current="page"] {
+      background: var(--amber-gradient);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-amber);
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-btn-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .nav-btn[aria-current="page"] .nav-btn-right {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .nav-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 32, 44, 0.05);
+    }
+
+    .nav-btn[aria-current="page"] .nav-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    /* Mobile Drawer Dialog */
+    dialog.mobile-drawer {
+      inset: 0;
+      width: min(280px, 82dvw);
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      border: 0;
+      padding: 20px 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow-float);
+    }
+
+    dialog.mobile-drawer::backdrop {
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(2px);
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      padding: 24px 32px 48px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
       display: flex;
       align-items: center;
       gap: 12px;
-      text-decoration: none;
-      color: var(--text-dark);
     }
 
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      background: var(--text-dark);
-      border-radius: var(--radius-pill);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFFFFF;
-      transition: transform 0.2s ease;
+    .menu-toggle {
+      display: none;
+      min-inline-size: 40px;
+      min-block-size: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      place-items: center;
     }
 
-    .brand-group:hover .brand-icon {
-      transform: scale(1.05);
-    }
-
-    .brand-name {
+    .page-title {
+      font-size: 1.55rem;
       font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-      color: var(--text-dark);
-      text-transform: uppercase;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
     }
 
-    .header-actions {
+    .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .pill-status {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--primary-green);
-      background: var(--green-subtle);
-      border: 1px solid var(--green-border);
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      background-color: var(--primary-green);
-      border-radius: 50%;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.25); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    .github-link {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-dark);
-      background: var(--card-bg);
-      border: 1px solid var(--border-warm);
-      padding: 8px 18px;
-      border-radius: var(--radius-pill);
-      text-decoration: none;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .github-link:hover {
-      background: #FFFFFF;
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-md);
-    }
-
-    /* Main Container */
-    main.content-wrapper {
-      width: 100%;
-      max-width: 980px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 36px;
-    }
-
-    /* Hero Headline */
-    .hero-badge-pill {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-dark);
-      background: rgba(24, 28, 33, 0.06);
-      padding: 6px 16px;
-      border-radius: var(--radius-pill);
-      margin-bottom: 8px;
-    }
-
-    .hero-headline {
-      font-size: 4rem;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 1.08;
-      text-align: center;
-      color: var(--text-dark);
-      max-width: 850px;
-    }
-
-    .hero-headline .pill-tag {
+    .status-pill {
       display: inline-flex;
       align-items: center;
-      vertical-align: middle;
-      background: var(--primary-green);
-      color: #FFFFFF;
-      font-size: 1.3rem;
-      font-weight: 800;
-      padding: 4px 18px;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0F766E;
+      background: #E6F8F3;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 6px 12px;
       border-radius: var(--radius-pill);
-      margin: 0 4px;
-      letter-spacing: -0.01em;
     }
 
-    .hero-subtitle {
-      font-size: 1.15rem;
-      font-weight: 500;
-      color: var(--text-body);
-      text-align: center;
-      max-width: 640px;
-      line-height: 1.5;
-      margin-top: 4px;
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
     }
 
-    /* Floating Search Card */
-    .search-card {
-      width: 100%;
-      background: var(--card-bg);
-      border-radius: var(--radius-card);
-      padding: 16px 20px;
-      box-shadow: var(--shadow-lg);
-      border: 1px solid var(--border-subtle);
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-block-size: 36px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-muted);
+    }
+
+    .btn-amber {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-block-size: 36px;
+      padding: 7px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--amber-gradient);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-amber);
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn-amber:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    /* Integrated Search Bar Card */
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px 18px;
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       position: relative;
     }
 
-    .search-input-row {
+    .search-input-wrap {
+      flex: 1;
       display: flex;
       align-items: center;
-      gap: 14px;
-      position: relative;
+      gap: 10px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 14px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .search-input-wrap:focus-within {
+      background: var(--surface);
+      border-color: var(--amber);
     }
 
     .search-input {
       flex: 1;
-      border: none;
-      outline: none;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: var(--text-dark);
-      padding: 12px 6px;
+      border: 0;
       background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      padding: 9px 0;
+      min-width: 0;
     }
 
     .search-input::placeholder {
       color: var(--text-muted);
-      font-weight: 500;
     }
 
-    .btn-search {
-      background: var(--primary-green);
-      color: #FFFFFF;
-      border: none;
-      outline: none;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-      padding: 14px 28px;
-      border-radius: var(--radius-pill);
+    .k-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
+      min-block-size: 38px;
+    }
+
+    .search-chips {
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 6px 16px rgba(72, 168, 104, 0.3);
-      transition: all 0.2s ease;
+      flex-wrap: wrap;
     }
 
-    .btn-search:hover {
-      background: var(--primary-green-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(72, 168, 104, 0.4);
+    .chips-caption {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      min-block-size: 28px;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-deep);
     }
 
     /* Autocomplete Dropdown */
-    .autocomplete-dropdown {
+    .ac-dropdown {
       position: absolute;
-      top: 100%;
+      top: calc(100% + 6px);
       left: 0;
       right: 0;
-      background: #FFFFFF;
-      border-radius: var(--radius-inner);
-      box-shadow: 0 20px 48px rgba(35, 29, 20, 0.12);
-      border: 1px solid var(--border-warm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      z-index: 40;
       overflow: hidden;
-      margin-top: 8px;
-      z-index: 100;
       display: none;
     }
 
-    .autocomplete-header {
-      padding: 10px 18px;
-      font-size: 0.72rem;
-      font-weight: 800;
+    .ac-header {
+      padding: 8px 14px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
       color: var(--text-muted);
-      background: var(--bg-cream-tint);
-      border-bottom: 1px solid var(--border-warm);
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
     }
 
-    .autocomplete-item {
-      padding: 12px 20px;
+    .ac-option {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 10px 14px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.92rem;
-      font-weight: 500;
-      color: var(--text-dark);
+      font-size: 0.86rem;
+      color: var(--text-primary);
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: background 0.15s;
     }
 
-    .autocomplete-item:hover, .autocomplete-item.active {
-      background: var(--green-subtle);
-      color: var(--primary-green-hover);
+    .ac-option:hover,
+    .ac-option[aria-selected="true"] {
+      background: var(--amber-soft);
+      color: var(--amber-deep);
     }
 
-    .autocomplete-item .tag {
+    .ac-tag {
       font-size: 0.7rem;
       font-weight: 600;
       color: var(--text-muted);
-      background: rgba(24, 28, 33, 0.04);
+      background: var(--bg-canvas);
       padding: 2px 8px;
       border-radius: var(--radius-pill);
     }
 
-    /* Search Filters & Example Queries */
-    .search-footer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
-      flex-wrap: wrap;
-      gap: 12px;
+    /* Top Summary Grid (Matches Balance +ADD + Bitcoin + Ethereum cards) */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 54px minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
     }
 
-    .chips-group {
+    .dash-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-label-group {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
-    .chips-label {
-      font-size: 0.8rem;
+    .coin-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .coin-amber { background: #F59E0B; }
+    .coin-indigo { background: #6366F1; }
+    .coin-slate { background: #334155; }
+
+    .card-unit {
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-muted);
     }
 
-    .query-chip {
-      background: var(--bg-cream-tint);
-      border: 1px solid var(--border-warm);
-      font-family: 'JetBrains Mono', monospace;
+    .metric-big {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .metric-sub {
       font-size: 0.78rem;
+      color: var(--text-muted);
       font-weight: 600;
-      color: var(--text-dark);
-      padding: 6px 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Segmented Corpus Bar */
+    .segment-bar {
+      height: 6px;
+      width: 100%;
       border-radius: var(--radius-pill);
+      background: var(--bg-canvas);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .seg-cpp { background: #E89238; }
+    .seg-hpp { background: #5B6BE1; }
+    .seg-md { background: #10B981; }
+    .seg-other { background: #9B5DE5; }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .card-delta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .delta-good { color: #059669; }
+    .delta-muted { color: var(--text-muted); font-weight: 600; font-size: 0.76rem; }
+
+    /* Dashed +ADD Divider Button */
+    .add-slot-btn {
+      border: 1.5px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       transition: all 0.15s ease;
     }
 
-    .query-chip:hover {
-      background: var(--green-subtle);
-      border-color: var(--green-border);
-      color: var(--primary-green);
+    .add-slot-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber-deep);
+      background: var(--amber-soft);
+    }
+
+    /* Action Pills Row inside Bitcoin/Ethereum style cards */
+    .pill-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mini-pill-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      min-block-size: 30px;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .mini-pill-btn:hover {
+      opacity: 0.92;
       transform: translateY(-1px);
     }
 
-    /* Architecture Features Bar */
-    .architecture-ticker {
-      width: 100%;
+    .pill-amber { background: #E89238; }
+    .pill-gold { background: #D97706; }
+    .pill-coral { background: #E06C65; }
+    .pill-indigo { background: #5B6BE1; }
+
+    /* Telemetry Chart Card (Matches My Wallets chart card) */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 22px 24px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chart-header {
+      display: flex;
       align-items: center;
-      padding: 16px 24px;
-      background: rgba(255, 255, 255, 0.6);
-      border-radius: var(--radius-inner);
-      border: 1px solid var(--border-warm);
-      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .ticker-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
+    .section-title {
+      font-size: 1.02rem;
       font-weight: 700;
-      color: var(--text-dark);
-      letter-spacing: -0.01em;
+      color: var(--text-primary);
     }
 
-    .ticker-dot {
-      width: 6px;
-      height: 6px;
-      background: var(--primary-green);
-      border-radius: 50%;
-    }
-
-    /* 3 Bottom Feature Cards */
-    .features-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .feature-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-card);
-      padding: 28px 24px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .feature-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-    }
-
-    .feature-icon-circle {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--bg-cream-tint);
+    .range-tabs {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      margin-bottom: 4px;
+      gap: 4px;
+      background: var(--bg-canvas);
+      padding: 3px;
+      border-radius: 10px;
     }
 
-    .feature-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-dark);
-    }
-
-    .feature-desc {
-      font-size: 0.9rem;
-      color: var(--text-body);
-      line-height: 1.5;
-    }
-
-    /* Results Header & Cards */
-    .results-wrapper {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .results-header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 4px;
-    }
-
-    .results-count-text {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-dark);
-    }
-
-    .latency-badge {
+    .range-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--primary-green);
-      background: var(--green-subtle);
-      border: 1px solid var(--green-border);
-      padding: 4px 14px;
-      border-radius: var(--radius-pill);
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-block-size: 28px;
+      transition: all 0.15s ease;
     }
 
-    .result-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-card);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--border-subtle);
+    .range-tab[aria-pressed="true"] {
+      background: var(--amber);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(232, 146, 56, 0.3);
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      height: 185px;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 10px;
+      right: 18%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-card);
+      pointer-events: none;
+    }
+
+    .tooltip-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tooltip-value {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tooltip-delta {
+      color: var(--amber-deep);
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    /* Results & Subviews Section (Matches My Card section) */
+    .results-section {
       display: flex;
       flex-direction: column;
       gap: 14px;
-      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .results-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .latency-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #059669;
+      background: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
 
     .result-card:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
+      border-color: var(--amber-border);
     }
 
-    .result-top-row {
+    .result-card.is-def {
+      border-color: var(--amber-border);
+    }
+
+    .result-card-top {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 8px;
     }
 
-    .result-path-info {
+    .result-badges {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .rank-num {
-      width: 26px;
-      height: 26px;
+    .rank-badge {
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: var(--bg-cream-tint);
-      display: flex;
+      background: var(--bg-canvas);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+    }
+
+    .def-check {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
+      gap: 4px;
+      font-size: 0.7rem;
       font-weight: 700;
-      color: var(--text-dark);
-    }
-
-    .file-path-title {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-dark);
-    }
-
-    .bm25-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--primary-green);
-      background: var(--green-subtle);
-      padding: 4px 12px;
+      color: var(--amber-deep);
+      background: var(--amber-soft);
+      padding: 2px 8px;
       border-radius: var(--radius-pill);
-      border: 1px solid var(--green-border);
     }
 
-    .code-preview-box {
-      background: var(--code-bg);
-      border-radius: var(--radius-inner);
-      padding: 14px 18px;
-      color: #F8FAFC;
+    .score-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #059669;
+      background: var(--green-soft);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .result-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .snippet-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
       overflow-x: auto;
-      white-space: pre;
       line-height: 1.5;
     }
 
     .highlight-match {
-      background: rgba(72, 168, 104, 0.4);
-      color: #A7F3D0;
+      background: rgba(232, 146, 56, 0.35);
+      color: #FDE68A;
       font-weight: 700;
-      padding: 1px 4px;
-      border-radius: 4px;
+      padding: 1px 3px;
+      border-radius: 3px;
     }
 
-    .empty-results-box {
-      text-align: center;
-      padding: 50px 20px;
-      background: var(--card-bg);
-      border-radius: var(--radius-card);
-      border: 1px dashed var(--border-warm);
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    /* Footer */
-    footer.site-footer {
-      width: 100%;
-      max-width: 1140px;
-      margin-top: 60px;
-      padding-top: 28px;
-      border-top: 1px solid var(--border-warm);
+    .result-card-foot {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      justify-content: space-between;
+      font-size: 0.72rem;
       color: var(--text-muted);
+      font-weight: 600;
     }
 
-    footer a {
-      color: var(--text-dark);
+    .btn-tombstone {
+      border: 1px solid rgba(224, 108, 101, 0.3);
+      background: var(--coral-soft);
+      color: #B91C1C;
+      font-family: inherit;
+      font-size: 0.72rem;
       font-weight: 700;
-      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      min-block-size: 26px;
     }
 
-    @media (max-width: 768px) {
-      .hero-headline { font-size: 2.75rem; }
-      .features-grid { grid-template-columns: 1fr; }
-      .architecture-ticker { justify-content: center; }
+    .btn-tombstone:hover {
+      background: #FEE2E2;
+    }
+
+    /* Data Table for Corpus Explorer */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.corpus-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .corpus-table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .corpus-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .corpus-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    /* Add Document Modal */
+    dialog.modal-dialog {
+      margin: auto;
+      width: min(520px, 92dvw);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow-float);
+      color: var(--text-primary);
+    }
+
+    dialog.modal-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      background: var(--surface-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .overview-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .add-slot-btn {
+        grid-column: span 2;
+        min-block-size: 46px;
+        flex-direction: row;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+      .menu-toggle {
+        display: grid;
+      }
+      .workspace {
+        padding: 18px 16px 40px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+      .add-slot-btn {
+        grid-column: span 1;
+      }
+      .search-form {
+        flex-wrap: wrap;
+      }
     }
   </style>
 </head>
 <body>
+  <a href="#main-content" class="visually-hidden">Skip to main workspace</a>
 
-  <!-- Header -->
-  <header class="site-header">
-    <a href="/" class="brand-group">
-      <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+  <div class="app-shell">
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Workspace sidebar">
+      <div class="brand-bar">
+        <a href="/" class="brand-link">
+          <span class="brand-badge" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+          </span>
+          <span>SearchEngine</span>
+        </a>
       </div>
-      <span class="brand-name">SearchEngine</span>
-    </a>
 
-    <div class="header-actions">
-      <div class="pill-status">
-        <span class="pulse-dot"></span>
-        <span>25,000+ Docs Ready</span>
+      <nav aria-label="Primary">
+        <div class="nav-group">
+          <div class="nav-group-label">Engine</div>
+          <ul class="nav-list" id="sidebar-nav-primary">
+            <li>
+              <button type="button" class="nav-btn" data-view="console" aria-current="page">
+                <span class="nav-btn-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <span>Search Console</span>
+                </span>
+                <span class="nav-btn-right"><span class="nav-count" id="nav-doc-count">--</span><span>›</span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-btn" data-view="corpus">
+                <span class="nav-btn-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span>Corpus Explorer</span>
+                </span>
+                <span class="nav-btn-right"><span class="nav-count" id="nav-del-count">0 del</span><span>›</span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-btn" data-view="trie">
+                <span class="nav-btn-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  <span>Trie Autocomplete</span>
+                </span>
+                <span class="nav-btn-right"><span class="nav-count" id="nav-vocab-count">--</span><span>›</span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-btn" data-view="analytics">
+                <span class="nav-btn-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 7-7"/></svg>
+                  <span>Benchmarks</span>
+                </span>
+                <span class="nav-btn-right"><span class="nav-count">25k</span><span>›</span></span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-group" style="margin-top: 18px;">
+          <div class="nav-group-label">Query Tools</div>
+          <ul class="nav-list">
+            <li>
+              <button type="button" class="nav-btn" data-preset="search AND engine">
+                <span class="nav-btn-left"><span>Boolean AND / OR</span></span>
+                <span class="nav-btn-right"><span>›</span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-btn" data-preset="&quot;binary search&quot;">
+                <span class="nav-btn-left"><span>Exact Phrase</span></span>
+                <span class="nav-btn-right"><span>›</span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-btn" data-preset="parseHttpRequest">
+                <span class="nav-btn-left"><span>Code Identifiers</span></span>
+                <span class="nav-btn-right"><span>›</span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-btn" id="sidebar-add-doc">
+                <span class="nav-btn-left"><span>Ingest Document</span></span>
+                <span class="nav-btn-right"><span>+</span></span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="nav-group" style="margin-top: 18px;">
+          <div class="nav-group-label">Documentation &amp; API</div>
+          <ul class="nav-list">
+            <li>
+              <button type="button" class="nav-btn" data-view="api">
+                <span class="nav-btn-left"><span>REST API &amp; Architecture</span></span>
+                <span class="nav-btn-right"><span>›</span></span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Mobile Navigation Drawer -->
+    <dialog id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+      <div class="drawer-top">
+        <span class="brand-link">
+          <span class="brand-badge" aria-hidden="true">SE</span>
+          <span>SearchEngine</span>
+        </span>
+        <button type="button" id="drawer-close" class="btn-ghost" aria-label="Close navigation">Close</button>
       </div>
-      <a href="https://github.com/LearnerKg23/SearchEngine" target="_blank" class="github-link">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-        </svg>
-        <span>GitHub</span>
-      </a>
-    </div>
-  </header>
+      <nav aria-label="Mobile">
+        <ul class="nav-list" id="mobile-nav-list">
+          <li><button type="button" class="nav-btn" data-view="console">Search Console</button></li>
+          <li><button type="button" class="nav-btn" data-view="corpus">Corpus Explorer</button></li>
+          <li><button type="button" class="nav-btn" data-view="trie">Trie Autocomplete</button></li>
+          <li><button type="button" class="nav-btn" data-view="analytics">Benchmarks</button></li>
+          <li><button type="button" class="nav-btn" data-view="api">REST API &amp; Architecture</button></li>
+        </ul>
+      </nav>
+    </dialog>
 
-  <main class="content-wrapper">
-    <!-- Hero Headline (Matching "Hope Rise is Support" Editorial Style) -->
-    <div class="hero-badge-pill">Systems Architecture</div>
-    <h1 class="hero-headline">
-      Fast <span class="pill-tag">C++20</span> Search <br>Without Databases
-    </h1>
-    <p class="hero-subtitle">
-      Architected from scratch in modern C++ with positional inverted indexing, Okapi BM25 ranking, and real-time Trie autocomplete.
-    </p>
+    <!-- Main Workspace -->
+    <main id="main-content" class="workspace" tabindex="-1">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="drawer-open" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 class="page-title" id="view-heading">Search Console</h1>
+        </div>
 
-    <!-- Search Floating Card -->
-    <div class="search-card">
-      <div class="search-input-row">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#71777E" stroke-width="2.5" style="margin-left: 6px;">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="search-input" class="search-input" 
-               placeholder="Search code or keywords (e.g. 'parseHttpRequest', 'binary AND search')..." 
-               autocomplete="off" spellcheck="false" autofocus>
-        <button class="btn-search" onclick="triggerSearch()">
-          <span>Search</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
+        <div class="topbar-actions">
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="engine-status-text">Engine Online</span>
+          </div>
+          <a href="https://github.com/LearnerKg23/SearchEngine" target="_blank" rel="noopener noreferrer" class="btn-ghost">
+            GitHub Repo
+          </a>
+          <button type="button" id="open-add-modal-top" class="btn-amber">+ Add Document</button>
+        </div>
+      </header>
+
+      <!-- Search Input Bar -->
+      <section class="search-panel" aria-label="Search query input">
+        <search>
+          <form id="search-form" class="search-form" role="search">
+            <div class="search-input-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E99AA" stroke-width="2.2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label for="search-input" class="visually-hidden">Search code or documents</label>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="Search code, phrases, or boolean expressions (e.g. parseHttpRequest, &quot;binary search&quot;, search AND NOT trie)..."
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="ac-dropdown"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+            <label for="k-select" class="visually-hidden">Top K results limit</label>
+            <select id="k-select" class="k-select" title="Top-K results">
+              <option value="5">Top 5</option>
+              <option value="10" selected>Top 10</option>
+              <option value="20">Top 20</option>
+            </select>
+            <button type="submit" class="btn-amber">Search</button>
+          </form>
+        </search>
+
+        <div id="ac-dropdown" class="ac-dropdown" role="listbox" aria-label="Trie autocomplete suggestions"></div>
+
+        <div class="search-chips">
+          <span class="chips-caption">Quick Queries:</span>
+          <button type="button" class="chip-btn" data-query="parseHttpRequest">parseHttpRequest</button>
+          <button type="button" class="chip-btn" data-query="&quot;binary search&quot;">"binary search"</button>
+          <button type="button" class="chip-btn" data-query="search AND engine">search AND engine</button>
+          <button type="button" class="chip-btn" data-query="(bm25 OR trie) AND NOT server">(bm25 OR trie) AND NOT server</button>
+          <button type="button" class="chip-btn" data-query="bm25">bm25</button>
+        </div>
+      </section>
+
+      <!-- Overview Cards (Wallet Balance + BTC/ETH style) -->
+      <section class="overview-grid" aria-label="Index metrics">
+        <article class="dash-card">
+          <div class="card-head">
+            <div class="card-label-group">
+              <span class="coin-icon coin-slate" aria-hidden="true">DB</span>
+              <span>Indexed Corpus</span>
+            </div>
+            <span class="card-unit">LIVE</span>
+          </div>
+          <div>
+            <div class="metric-big" id="metric-total-docs">-- Docs</div>
+            <div class="metric-sub" id="metric-vocab-terms">Loading vocabulary...</div>
+          </div>
+          <div class="segment-bar" id="corpus-segment-bar" aria-label="File extension breakdown">
+            <div class="seg-cpp" style="width: 45%"></div>
+            <div class="seg-hpp" style="width: 25%"></div>
+            <div class="seg-md" style="width: 20%"></div>
+            <div class="seg-other" style="width: 10%"></div>
+          </div>
+          <div class="legend-row" id="corpus-legend">
+            <span class="legend-item"><span class="legend-dot seg-cpp"></span>.cpp</span>
+            <span class="legend-item"><span class="legend-dot seg-hpp"></span>.hpp</span>
+            <span class="legend-item"><span class="legend-dot seg-md"></span>.md</span>
+            <span class="legend-item"><span class="legend-dot seg-other"></span>other</span>
+          </div>
+          <div class="card-delta-row">
+            <span class="delta-muted" id="metric-avg-dl">Avg length: -- tokens</span>
+            <span class="delta-good" id="metric-tombstones">0 tombstones</span>
+          </div>
+        </article>
+
+        <button type="button" id="add-slot-btn" class="add-slot-btn" title="Add document to live index">
+          <span>+</span>
+          <span>ADD</span>
         </button>
-      </div>
 
-      <!-- Trie Dropdown -->
-      <div id="autocomplete-dropdown" class="autocomplete-dropdown"></div>
+        <article class="dash-card">
+          <div class="card-head">
+            <div class="card-label-group">
+              <span class="coin-icon coin-amber" aria-hidden="true">K</span>
+              <span>BM25 &amp; Top-K</span>
+            </div>
+            <span class="card-unit">k1=1.2</span>
+          </div>
+          <div>
+            <div class="metric-big" id="metric-last-latency">0.00 ms</div>
+            <div class="metric-sub" id="metric-last-hits">Run a query to measure live latency</div>
+          </div>
+          <div class="pill-btn-row">
+            <button type="button" class="mini-pill-btn pill-amber" data-query="bm25">BM25</button>
+            <button type="button" class="mini-pill-btn pill-gold" data-query="&quot;inverted index&quot;">Phrase</button>
+            <button type="button" class="mini-pill-btn pill-coral" id="btn-clear-search">Clear</button>
+          </div>
+        </article>
 
-      <!-- Quick Chips -->
-      <div class="search-footer-row">
-        <div class="chips-group">
-          <span class="chips-label">Popular:</span>
-          <button class="query-chip" onclick="quickQuery('parseHttpRequest')">⚡ parseHttpRequest</button>
-          <button class="query-chip" onclick="quickQuery('&quot;binary search&quot;')">⚡ "binary search"</button>
-          <button class="query-chip" onclick="quickQuery('search AND engine')">⚡ search AND engine</button>
-          <button class="query-chip" onclick="quickQuery('bm25')">⚡ bm25</button>
-          <button class="query-chip" onclick="quickQuery('trie')">⚡ trie</button>
+        <article class="dash-card">
+          <div class="card-head">
+            <div class="card-label-group">
+              <span class="coin-icon coin-indigo" aria-hidden="true">T</span>
+              <span>Prefix Trie</span>
+            </div>
+            <span class="card-unit">O(L)</span>
+          </div>
+          <div>
+            <div class="metric-big" id="metric-trie-size">-- terms</div>
+            <div class="metric-sub">Pre-cached top-5 completions per node</div>
+          </div>
+          <div class="pill-btn-row">
+            <button type="button" class="mini-pill-btn pill-indigo" data-prefix="par">?par</button>
+            <button type="button" class="mini-pill-btn pill-amber" data-prefix="bin">?bin</button>
+            <button type="button" class="mini-pill-btn pill-gold" data-view-jump="corpus">Files</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Telemetry Chart Card (Matches My Wallets Area Chart) -->
+      <section class="chart-card" aria-label="Query latency telemetry">
+        <div class="chart-header">
+          <h2 class="section-title">Query Latency Telemetry</h2>
+          <div class="range-tabs" role="group" aria-label="Chart mode">
+            <button type="button" class="range-tab" data-chart-mode="live" aria-pressed="true">LIVE</button>
+            <button type="button" class="range-tab" data-chart-mode="bench" aria-pressed="false">25K BENCH</button>
+            <button type="button" class="range-tab" data-chart-mode="percentiles" aria-pressed="false">PERCENTILES</button>
+          </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Architecture Ticker (Matching the "Quick Donate / GoFundMe / Medtronic" sponsor bar style) -->
-    <div class="architecture-ticker">
-      <div class="ticker-item"><span class="ticker-dot"></span><span>OKAPI BM25 RANKING</span></div>
-      <div class="ticker-item"><span class="ticker-dot"></span><span>O(N log K) MIN-HEAP</span></div>
-      <div class="ticker-item"><span class="ticker-dot"></span><span>IN-MEMORY TRIE</span></div>
-      <div class="ticker-item"><span class="ticker-dot"></span><span>ZERO EXTERNAL DB</span></div>
-      <div class="ticker-item"><span class="ticker-dot"></span><span>INCREMENTAL TOMBSTONES</span></div>
-    </div>
-
-    <!-- Results Section -->
-    <div class="results-wrapper">
-      <div class="results-header-bar">
-        <span id="results-count" class="results-count-text">Ready for search</span>
-        <span id="results-latency" class="latency-badge" style="display: none;">0.00 ms</span>
-      </div>
-
-      <div id="results-list">
-        <div class="empty-results-box">
-          Type an identifier or click a quick chip to view BM25 ranked code results.
+        <div class="chart-stage">
+          <svg id="latency-svg" viewBox="0 0 800 180" preserveAspectRatio="none" style="width:100%;height:100%;display:block;" role="img" aria-label="Query latency area chart">
+            <defs>
+              <linearGradient id="amberAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E89238" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#E89238" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="45" x2="800" y2="45" stroke="#EDF1F7" stroke-dasharray="4 4"/>
+            <line x1="0" y1="90" x2="800" y2="90" stroke="#EDF1F7" stroke-dasharray="4 4"/>
+            <line x1="0" y1="135" x2="800" y2="135" stroke="#EDF1F7" stroke-dasharray="4 4"/>
+            <path id="chart-area" d="" fill="url(#amberAreaGrad)"/>
+            <path id="chart-line" d="" fill="none" stroke="#D9963A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <line id="chart-cursor-line" x1="640" y1="20" x2="640" y2="160" stroke="#5B6BE1" stroke-width="1.5"/>
+            <circle id="chart-cursor-dot" cx="640" cy="70" r="5" fill="#FFFFFF" stroke="#5B6BE1" stroke-width="2.5"/>
+          </svg>
+          <div class="chart-tooltip">
+            <div class="tooltip-label" id="chart-tip-label">Target p95 &lt; 15.0 ms</div>
+            <div class="tooltip-value"><span id="chart-tip-val">9.20 ms</span><span class="tooltip-delta" id="chart-tip-delta">25k verified</span></div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <!-- Active View Container -->
+      <section id="panel-console" class="results-section" aria-live="polite">
+        <div class="results-toolbar">
+          <div class="results-meta">
+            <h2 class="section-title" id="results-title">Search Results</h2>
+            <span id="results-latency-badge" class="latency-tag" hidden>0.00 ms</span>
+          </div>
+          <button type="button" id="open-add-modal-results" class="btn-amber">+ Add Document</button>
+        </div>
+        <div id="results-container" class="results-grid">
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            Type a query above or click a quick chip to run BM25 ranking, Boolean retrieval, or exact phrase search.
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-corpus" class="results-section" hidden>
+        <div class="results-toolbar">
+          <h2 class="section-title">Corpus Explorer (Live Documents)</h2>
+          <button type="button" id="refresh-corpus-btn" class="btn-ghost">Refresh Index</button>
+        </div>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="corpus-table">
+              <caption>Currently indexed non-tombstoned documents</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Doc ID</th>
+                  <th scope="col">File Path</th>
+                  <th scope="col">Tokens</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="corpus-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-trie" class="results-section" hidden>
+        <div class="results-toolbar">
+          <h2 class="section-title">Trie Prefix Explorer</h2>
+        </div>
+        <div class="dash-card">
+          <div class="form-field" style="margin-bottom: 0;">
+            <label for="trie-probe-input">Test Prefix Lookup (O(L) Trie Traversal)</label>
+            <input type="text" id="trie-probe-input" placeholder="Type a prefix like 'par', 'bin', 'tomb', 'bm25'..." value="par">
+          </div>
+          <div id="trie-probe-results" class="search-chips"></div>
+        </div>
+      </section>
+
+      <section id="panel-analytics" class="results-section" hidden>
+        <div class="results-toolbar">
+          <h2 class="section-title">Verified 25,000-Document Benchmark Metrics</h2>
+        </div>
+        <div class="results-grid">
+          <article class="dash-card">
+            <span class="card-unit">CORPUS SCALE</span>
+            <div class="metric-big">25,000 Docs</div>
+            <div class="metric-sub">Indexed &amp; committed to binary disk files in 1.45s</div>
+          </article>
+          <article class="dash-card">
+            <span class="card-unit">P95 QUERY LATENCY</span>
+            <div class="metric-big">11.51 ms</div>
+            <div class="metric-sub">Average 9.20 ms · p50 9.01 ms · p99 12.98 ms</div>
+          </article>
+          <article class="dash-card">
+            <span class="card-unit">TRIE LOOKUP</span>
+            <div class="metric-big">1.70 µs</div>
+            <div class="metric-sub">Sub-microsecond prefix completions across 20k terms</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="panel-api" class="results-section" hidden>
+        <div class="results-toolbar">
+          <h2 class="section-title">REST API &amp; Systems Architecture</h2>
+        </div>
+        <div class="results-grid">
+          <article class="dash-card">
+            <div class="card-label-group"><span>GET /api/search</span></div>
+            <pre class="snippet-box" tabindex="0"><code>GET /api/search?q=parseHttpRequest&amp;k=10</code></pre>
+            <div class="metric-sub">Two-pointer boolean retrieval + phrase matching + BM25 Min-Heap Top-K.</div>
+          </article>
+          <article class="dash-card">
+            <div class="card-label-group"><span>GET /api/autocomplete</span></div>
+            <pre class="snippet-box" tabindex="0"><code>GET /api/autocomplete?prefix=par&amp;limit=5</code></pre>
+            <div class="metric-sub">In-memory Prefix Trie returning frequency-ordered completions.</div>
+          </article>
+          <article class="dash-card">
+            <div class="card-label-group"><span>POST /api/documents &amp; /api/delete</span></div>
+            <pre class="snippet-box" tabindex="0"><code>POST /api/documents {"path":"...","content":"..."}</code></pre>
+            <div class="metric-sub">Live document ingestion and O(1) Tombstone soft deletion.</div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Document Modal Dialog -->
+  <dialog id="add-doc-dialog" class="modal-dialog" aria-labelledby="add-doc-title" closedby="any">
+    <div class="modal-head">
+      <h2 id="add-doc-title" class="section-title">Ingest New Document</h2>
+      <button type="button" id="close-add-modal" class="btn-ghost" aria-label="Close modal">Close</button>
     </div>
-
-    <!-- 3 Bottom Feature Cards (Matching "Make a Donation / Get Support / Volunteer" layout) -->
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon-circle">⚡</div>
-        <h3 class="feature-title">Sub-15ms Latency</h3>
-        <p class="feature-desc">
-          Evaluated across 25,000+ documents with a bounded Min-Heap top-K algorithm and two-pointer boolean intersection.
-        </p>
+    <form id="add-doc-form">
+      <div class="form-field">
+        <label for="doc-path-input">Virtual File Path</label>
+        <input type="text" id="doc-path-input" required placeholder="e.g. src/custom/lru_cache.cpp">
       </div>
-
-      <div class="feature-card">
-        <div class="feature-icon-circle">🌲</div>
-        <h3 class="feature-title">Real-Time Trie</h3>
-        <p class="feature-desc">
-          Prefix tree with pre-cached top completions per node, achieving 1.70 µs keystroke autocomplete latency.
-        </p>
+      <div class="form-field">
+        <label for="doc-content-input">Source Code or Text Content</label>
+        <textarea id="doc-content-input" rows="5" required placeholder="class LRUCache { void get(int key); void put(int key, int val); };"></textarea>
       </div>
-
-      <div class="feature-card">
-        <div class="feature-icon-circle">💾</div>
-        <h3 class="feature-title">Zero-DB Storage</h3>
-        <p class="feature-desc">
-          Custom binary files (.bin) with magic bytes, sequential postings streaming, and soft-deletion tombstones.
-        </p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-add-modal" class="btn-ghost">Cancel</button>
+        <button type="submit" class="btn-amber">Index Document</button>
       </div>
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <span>High-Performance Search Engine • C++ Systems Architecture</span>
-    <span>GitHub: <a href="https://github.com/LearnerKg23/SearchEngine" target="_blank">LearnerKg23/SearchEngine</a></span>
-  </footer>
+    </form>
+  </dialog>
 
   <script>
-    const searchInput = document.getElementById('search-input');
-    const dropdown = document.getElementById('autocomplete-dropdown');
-    const resultsList = document.getElementById('results-list');
-    const resultsCount = document.getElementById('results-count');
-    const resultsLatency = document.getElementById('results-latency');
+    (() => {
+      const searchForm = document.getElementById('search-form');
+      const searchInput = document.getElementById('search-input');
+      const kSelect = document.getElementById('k-select');
+      const acDropdown = document.getElementById('ac-dropdown');
+      const resultsContainer = document.getElementById('results-container');
+      const resultsTitle = document.getElementById('results-title');
+      const resultsLatencyBadge = document.getElementById('results-latency-badge');
 
-    let debounceTimer = null;
-    let currentFocus = -1;
+      const metricTotalDocs = document.getElementById('metric-total-docs');
+      const metricVocabTerms = document.getElementById('metric-vocab-terms');
+      const metricAvgDl = document.getElementById('metric-avg-dl');
+      const metricTombstones = document.getElementById('metric-tombstones');
+      const metricLastLatency = document.getElementById('metric-last-latency');
+      const metricLastHits = document.getElementById('metric-last-hits');
+      const metricTrieSize = document.getElementById('metric-trie-size');
+      const navDocCount = document.getElementById('nav-doc-count');
+      const navDelCount = document.getElementById('nav-del-count');
+      const navVocabCount = document.getElementById('nav-vocab-count');
+      const corpusSegBar = document.getElementById('corpus-segment-bar');
+      const corpusLegend = document.getElementById('corpus-legend');
+      const corpusTableBody = document.getElementById('corpus-table-body');
 
-    // Real-Time Autocomplete
-    searchInput.addEventListener('input', () => {
-      const val = searchInput.value.trim();
-      clearTimeout(debounceTimer);
+      const trieProbeInput = document.getElementById('trie-probe-input');
+      const trieProbeResults = document.getElementById('trie-probe-results');
 
-      if (val.length < 2) {
-        dropdown.style.display = 'none';
-        return;
+      const viewHeading = document.getElementById('view-heading');
+      const panels = {
+        console: document.getElementById('panel-console'),
+        corpus: document.getElementById('panel-corpus'),
+        trie: document.getElementById('panel-trie'),
+        analytics: document.getElementById('panel-analytics'),
+        api: document.getElementById('panel-api')
+      };
+      const viewTitles = {
+        console: 'Search Console',
+        corpus: 'Corpus Explorer',
+        trie: 'Trie Autocomplete',
+        analytics: 'Benchmarks & Latency',
+        api: 'REST API & Architecture'
+      };
+
+      let debounceTimer = null;
+      let acIndex = -1;
+      let lastQuery = '';
+      let chartMode = 'live';
+      const liveLatencyHistory = [1.4, 0.9, 1.1, 0.75, 0.62, 0.85, 0.54, 0.48];
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
       }
 
-      const words = val.split(/\s+/);
-      const lastWord = words[words.length - 1];
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
 
-      debounceTimer = setTimeout(() => {
-        fetch(`/api/autocomplete?prefix=${encodeURIComponent(lastWord)}`)
-          .then(res => res.json())
-          .then(data => {
-            if (data.suggestions && data.suggestions.length > 0) {
-              dropdown.innerHTML = '<div class="autocomplete-header"><span>Trie Prefix Suggestions</span><span>Fast O(L)</span></div>';
-              currentFocus = -1;
-              data.suggestions.forEach(s => {
-                const item = document.createElement('div');
-                item.className = 'autocomplete-item';
-                item.innerHTML = `
-                  <span>↳ ${escapeHtml(s)}</span>
-                  <span class="tag">Trie Node</span>
-                `;
-                item.addEventListener('click', () => {
-                  words[words.length - 1] = s;
-                  searchInput.value = words.join(' ') + ' ';
-                  dropdown.style.display = 'none';
-                  searchInput.focus();
-                  performSearch(searchInput.value.trim());
-                });
-                dropdown.appendChild(item);
-              });
-              dropdown.style.display = 'block';
-            } else {
-              dropdown.style.display = 'none';
-            }
-          })
-          .catch(() => { dropdown.style.display = 'none'; });
-      }, 90);
-    });
+      function highlightSnippet(text, query) {
+        let escaped = escapeHtml(text);
+        const terms = query
+          .replace(/[()"]/g, ' ')
+          .split(/\s+/)
+          .filter(t => t.length > 1 && !['AND', 'OR', 'NOT'].includes(t));
+        for (const term of terms) {
+          try {
+            const re = new RegExp(`(${escapeRegex(term)})`, 'gi');
+            escaped = escaped.replace(re, '<span class="highlight-match">$1</span>');
+          } catch (_) {}
+        }
+        return escaped;
+      }
 
-    searchInput.addEventListener('keydown', (e) => {
-      const items = dropdown.getElementsByClassName('autocomplete-item');
-      if (dropdown.style.display === 'block' && items.length > 0) {
-        if (e.key === 'ArrowDown') {
-          currentFocus++;
-          if (currentFocus >= items.length) currentFocus = 0;
-          setActive(items);
-          e.preventDefault();
-        } else if (e.key === 'ArrowUp') {
-          currentFocus--;
-          if (currentFocus < 0) currentFocus = items.length - 1;
-          setActive(items);
-          e.preventDefault();
-        } else if (e.key === 'Enter') {
-          if (currentFocus > -1) {
-            items[currentFocus].click();
-            e.preventDefault();
-            return;
+      function switchView(viewName) {
+        if (!panels[viewName]) return;
+        for (const [key, el] of Object.entries(panels)) {
+          el.hidden = key !== viewName;
+        }
+        viewHeading.textContent = viewTitles[viewName] || 'Search Console';
+        document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+          if (btn.dataset.view === viewName) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
           }
+        });
+        if (viewName === 'trie') {
+          probeTrie(trieProbeInput.value.trim());
         }
       }
 
-      if (e.key === 'Enter') {
-        dropdown.style.display = 'none';
-        performSearch(searchInput.value.trim());
-      } else if (e.key === 'Escape') {
-        dropdown.style.display = 'none';
+      // Render Telemetry SVG Chart
+      function renderChart() {
+        const linePath = document.getElementById('chart-line');
+        const areaPath = document.getElementById('chart-area');
+        const cursorLine = document.getElementById('chart-cursor-line');
+        const cursorDot = document.getElementById('chart-cursor-dot');
+        const tipLabel = document.getElementById('chart-tip-label');
+        const tipVal = document.getElementById('chart-tip-val');
+        const tipDelta = document.getElementById('chart-tip-delta');
+
+        let points = [];
+        if (chartMode === 'live') {
+          points = liveLatencyHistory.slice(-12);
+          const latest = points[points.length - 1] || 0;
+          tipLabel.textContent = 'Latest Query Latency';
+          tipVal.textContent = `${latest.toFixed(2)} ms`;
+          tipDelta.textContent = '< 15 ms SLA';
+        } else if (chartMode === 'bench') {
+          points = [4.2, 6.8, 8.1, 9.01, 9.2, 10.4, 11.51, 12.1, 12.98, 11.2, 9.4];
+          tipLabel.textContent = '25,000 Docs Benchmark (p95)';
+          tipVal.textContent = '11.51 ms';
+          tipDelta.textContent = 'PASS (<15ms)';
+        } else {
+          points = [3.1, 5.4, 9.01, 10.5, 11.51, 12.98, 14.2];
+          tipLabel.textContent = 'p50 / p95 / p99 Spread';
+          tipVal.textContent = '9.01 -> 12.98 ms';
+          tipDelta.textContent = 'Min-Heap Top-K';
+        }
+
+        const w = 800;
+        const h = 165;
+        const topPad = 24;
+        const maxVal = Math.max(...points, 2) * 1.25;
+        const stepX = points.length > 1 ? w / (points.length - 1) : w;
+
+        const coords = points.map((val, idx) => {
+          const x = idx * stepX;
+          const y = h - ((val / maxVal) * (h - topPad));
+          return [x, y];
+        });
+
+        const dLine = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+        const dArea = `${dLine} L ${w} ${h} L 0 ${h} Z`;
+
+        linePath.setAttribute('d', dLine);
+        areaPath.setAttribute('d', dArea);
+
+        const focusPt = coords[Math.max(0, coords.length - 2)] || coords[0];
+        cursorLine.setAttribute('x1', focusPt[0].toFixed(1));
+        cursorLine.setAttribute('x2', focusPt[0].toFixed(1));
+        cursorDot.setAttribute('cx', focusPt[0].toFixed(1));
+        cursorDot.setAttribute('cy', focusPt[1].toFixed(1));
       }
-    });
 
-    function setActive(items) {
-      for (let i = 0; i < items.length; i++) items[i].classList.remove('active');
-      if (currentFocus >= 0 && currentFocus < items.length) {
-        items[currentFocus].classList.add('active');
+      // Fetch Index Stats & Populate Corpus Explorer
+      async function loadStats() {
+        try {
+          const res = await fetch('/api/stats');
+          if (!res.ok) return;
+          const data = await res.json();
+
+          metricTotalDocs.textContent = `${data.total_documents} Docs`;
+          metricVocabTerms.textContent = `${data.vocabulary_size.toLocaleString()} indexed terms`;
+          metricAvgDl.textContent = `Avg length: ${Number(data.avg_doc_length || 0).toFixed(1)} tokens`;
+          metricTombstones.textContent = `${data.deleted_documents} tombstones`;
+          metricTrieSize.textContent = `${data.vocabulary_size.toLocaleString()} terms`;
+
+          navDocCount.textContent = String(data.total_documents);
+          navDelCount.textContent = `${data.deleted_documents} del`;
+          navVocabCount.textContent = String(data.vocabulary_size);
+
+          // Update file type segmented bar
+          const ft = data.file_types || {};
+          const cpp = ft['.cpp'] || 0;
+          const hpp = (ft['.hpp'] || 0) + (ft['.h'] || 0);
+          const md = ft['.md'] || 0;
+          const total = Math.max(1, data.total_documents || 1);
+          const other = Math.max(0, total - cpp - hpp - md);
+
+          corpusSegBar.innerHTML = `
+            <div class="seg-cpp" style="width:${(cpp / total * 100).toFixed(1)}%"></div>
+            <div class="seg-hpp" style="width:${(hpp / total * 100).toFixed(1)}%"></div>
+            <div class="seg-md" style="width:${(md / total * 100).toFixed(1)}%"></div>
+            <div class="seg-other" style="width:${(other / total * 100).toFixed(1)}%"></div>
+          `;
+          corpusLegend.innerHTML = `
+            <span class="legend-item"><span class="legend-dot seg-cpp"></span>.cpp (${cpp})</span>
+            <span class="legend-item"><span class="legend-dot seg-hpp"></span>.hpp (${hpp})</span>
+            <span class="legend-item"><span class="legend-dot seg-md"></span>.md (${md})</span>
+            <span class="legend-item"><span class="legend-dot seg-other"></span>other (${other})</span>
+          `;
+
+          // Populate Corpus Explorer table
+          const docs = data.documents || [];
+          corpusTableBody.innerHTML = docs.map(d => `
+            <tr>
+              <td class="mono">#${d.doc_id}</td>
+              <td class="mono">${escapeHtml(d.path)}</td>
+              <td class="mono">${d.length}</td>
+              <td>
+                <button type="button" class="btn-tombstone" data-delete-id="${d.doc_id}">Soft Delete</button>
+              </td>
+            </tr>
+          `).join('') || '<tr><td colspan="4">No live documents indexed.</td></tr>';
+        } catch (_) {}
       }
-    }
 
-    document.addEventListener('click', (e) => {
-      if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
-        dropdown.style.display = 'none';
-      }
-    });
+      async function performSearch(query) {
+        const clean = query.trim();
+        if (!clean) return;
+        lastQuery = clean;
+        switchView('console');
+        acDropdown.style.display = 'none';
+        searchInput.setAttribute('aria-expanded', 'false');
 
-    function quickQuery(query) {
-      searchInput.value = query;
-      performSearch(query);
-    }
+        resultsTitle.textContent = `Searching "${clean}"...`;
+        resultsLatencyBadge.hidden = true;
 
-    function triggerSearch() {
-      performSearch(searchInput.value.trim());
-    }
+        try {
+          const k = encodeURIComponent(kSelect.value || '10');
+          const res = await fetch(`/api/search?q=${encodeURIComponent(clean)}&k=${k}`);
+          const data = await res.json();
 
-    function performSearch(query) {
-      if (!query) return;
+          const lat = Number(data.latency_ms || 0);
+          liveLatencyHistory.push(lat);
+          renderChart();
 
-      resultsCount.textContent = 'Searching index...';
-      resultsLatency.style.display = 'none';
+          metricLastLatency.textContent = `${lat.toFixed(2)} ms`;
+          metricLastHits.textContent = `${data.total_hits} ranked hits for "${clean}"`;
+          resultsLatencyBadge.textContent = `${lat.toFixed(2)} ms`;
+          resultsLatencyBadge.hidden = false;
+          resultsTitle.textContent = `${data.total_hits} Results for "${clean}"`;
 
-      fetch(`/api/search?q=${encodeURIComponent(query)}&k=10`)
-        .then(res => res.json())
-        .then(data => {
-          const lat = data.latency_ms.toFixed(2);
-          resultsLatency.textContent = `⚡ ${lat} ms`;
-          resultsLatency.style.display = 'inline-block';
-          resultsCount.textContent = `${data.total_hits} results found for "${query}"`;
-
-          if (data.results.length === 0) {
-            resultsList.innerHTML = `
-              <div class="empty-results-box">
-                No matching documents found for "<strong>${escapeHtml(query)}</strong>".
+          if (!data.results || data.results.length === 0) {
+            resultsContainer.innerHTML = `
+              <div class="empty-state" style="grid-column: 1 / -1;">
+                No matching live documents found for <strong>${escapeHtml(clean)}</strong>.
               </div>`;
             return;
           }
 
-          let html = '';
-          data.results.forEach((r, idx) => {
-            const scoreFormatted = r.score.toFixed(2);
-            const snippet = r.snippet || `// File: ${r.path}`;
-
-            html += `
-              <div class="result-card">
-                <div class="result-top-row">
-                  <div class="result-path-info">
-                    <span class="rank-num">#${idx + 1}</span>
-                    <span class="file-path-title">${escapeHtml(r.path)}</span>
-                  </div>
-                  <span class="bm25-pill">BM25: ${scoreFormatted}</span>
+          resultsContainer.innerHTML = data.results.map((r, idx) => `
+            <article class="result-card ${r.is_definition ? 'is-def' : ''}">
+              <div class="result-card-top">
+                <div class="result-badges">
+                  <span class="rank-badge">#${idx + 1}</span>
+                  ${r.is_definition ? '<span class="def-check">✓ Definition</span>' : ''}
                 </div>
-                <div class="code-preview-box">${highlightQuery(snippet, query)}</div>
-              </div>`;
-          });
+                <span class="score-pill">BM25 ${Number(r.score).toFixed(2)}</span>
+              </div>
+              <div class="result-path">${escapeHtml(r.path)}</div>
+              <pre class="snippet-box" role="region" aria-label="Code snippet for ${escapeHtml(r.path)}" tabindex="0"><code>${highlightSnippet(r.snippet || '// Source file', clean)}</code></pre>
+              <div class="result-card-foot">
+                <span class="mono">doc_id: ${r.doc_id}</span>
+                <button type="button" class="btn-tombstone" data-delete-id="${r.doc_id}">Tombstone</button>
+              </div>
+            </article>
+          `).join('');
+        } catch (_) {
+          resultsTitle.textContent = 'Search Error';
+          resultsContainer.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              Could not reach search backend API.
+            </div>`;
+        }
+      }
 
-          resultsList.innerHTML = html;
-        })
-        .catch(err => {
-          resultsCount.textContent = 'Connection error';
-          resultsList.innerHTML = `<div class="empty-results-box">Unable to reach C++ search engine backend.</div>`;
-        });
-    }
-
-    function highlightQuery(text, query) {
-      let escaped = escapeHtml(text);
-      const cleanTerms = query.replace(/[()"]/g, '').split(/\s+/).filter(t => t.length > 1 && !['AND','OR','NOT'].includes(t));
-      cleanTerms.forEach(term => {
+      async function softDeleteDoc(docId) {
         try {
-          const regex = new RegExp(`(${escapeRegex(term)})`, 'gi');
-          escaped = escaped.replace(regex, '<span class="highlight-match">$1</span>');
-        } catch (e) {}
+          await fetch(`/api/delete?doc_id=${encodeURIComponent(docId)}`, { method: 'POST' });
+          await loadStats();
+          if (lastQuery) await performSearch(lastQuery);
+        } catch (_) {}
+      }
+
+      async function probeTrie(prefix) {
+        if (!prefix) {
+          trieProbeResults.innerHTML = '<span class="metric-sub">Type at least 1 character.</span>';
+          return;
+        }
+        try {
+          const res = await fetch(`/api/autocomplete?prefix=${encodeURIComponent(prefix)}&limit=10`);
+          const data = await res.json();
+          const list = data.suggestions || [];
+          trieProbeResults.innerHTML = list.length
+            ? list.map(s => `<button type="button" class="chip-btn" data-query="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')
+            : '<span class="metric-sub">No completions found for this prefix.</span>';
+        } catch (_) {}
+      }
+
+      // Autocomplete on input
+      searchInput.addEventListener('input', () => {
+        const val = searchInput.value.trim();
+        clearTimeout(debounceTimer);
+        if (val.length < 2) {
+          acDropdown.style.display = 'none';
+          searchInput.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        const words = val.split(/\s+/);
+        const lastWord = words[words.length - 1].replace(/^["(]+/, '');
+        if (lastWord.length < 2) {
+          acDropdown.style.display = 'none';
+          return;
+        }
+        debounceTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/api/autocomplete?prefix=${encodeURIComponent(lastWord)}&limit=6`);
+            const data = await res.json();
+            const list = data.suggestions || [];
+            if (!list.length) {
+              acDropdown.style.display = 'none';
+              searchInput.setAttribute('aria-expanded', 'false');
+              return;
+            }
+            acIndex = -1;
+            acDropdown.innerHTML =
+              '<div class="ac-header"><span>Trie Completions</span><span>O(L)</span></div>' +
+              list.map((s, i) => `
+                <button type="button" class="ac-option" role="option" id="ac-opt-${i}" aria-selected="false" data-term="${escapeHtml(s)}">
+                  <span>${escapeHtml(s)}</span>
+                  <span class="ac-tag">Trie Node</span>
+                </button>
+              `).join('');
+            acDropdown.style.display = 'block';
+            searchInput.setAttribute('aria-expanded', 'true');
+          } catch (_) {
+            acDropdown.style.display = 'none';
+          }
+        }, 80);
       });
-      return escaped;
-    }
 
-    function escapeRegex(string) {
-      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
+      acDropdown.addEventListener('click', (e) => {
+        const btn = e.target.closest('.ac-option');
+        if (!btn) return;
+        const term = btn.dataset.term;
+        const parts = searchInput.value.trim().split(/\s+/);
+        parts[parts.length - 1] = term;
+        searchInput.value = parts.join(' ');
+        acDropdown.style.display = 'none';
+        searchInput.setAttribute('aria-expanded', 'false');
+        performSearch(searchInput.value);
+      });
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return str.replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-    }
+      searchInput.addEventListener('keydown', (e) => {
+        const items = acDropdown.querySelectorAll('.ac-option');
+        if (acDropdown.style.display === 'block' && items.length > 0) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            acIndex = (acIndex + 1) % items.length;
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            acIndex = (acIndex - 1 + items.length) % items.length;
+          } else if (e.key === 'Escape') {
+            acDropdown.style.display = 'none';
+            searchInput.setAttribute('aria-expanded', 'false');
+            return;
+          } else if (e.key === 'Enter' && acIndex >= 0) {
+            e.preventDefault();
+            items[acIndex].click();
+            return;
+          }
+          items.forEach((el, idx) => el.setAttribute('aria-selected', idx === acIndex ? 'true' : 'false'));
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !acDropdown.contains(e.target)) {
+          acDropdown.style.display = 'none';
+          searchInput.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        performSearch(searchInput.value);
+      });
+
+      // Delegated clicks for chips, sidebar, delete buttons, and quick actions
+      document.addEventListener('click', (e) => {
+        const qBtn = e.target.closest('[data-query]');
+        if (qBtn) {
+          searchInput.value = qBtn.dataset.query;
+          performSearch(qBtn.dataset.query);
+          return;
+        }
+        const presetBtn = e.target.closest('[data-preset]');
+        if (presetBtn) {
+          searchInput.value = presetBtn.dataset.preset;
+          performSearch(presetBtn.dataset.preset);
+          return;
+        }
+        const pfxBtn = e.target.closest('[data-prefix]');
+        if (pfxBtn) {
+          switchView('trie');
+          trieProbeInput.value = pfxBtn.dataset.prefix;
+          probeTrie(pfxBtn.dataset.prefix);
+          return;
+        }
+        const viewBtn = e.target.closest('[data-view], [data-view-jump]');
+        if (viewBtn) {
+          const target = viewBtn.dataset.view || viewBtn.dataset.viewJump;
+          switchView(target);
+          if (mobileDrawer.open) mobileDrawer.close();
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          softDeleteDoc(delBtn.dataset.deleteId);
+          return;
+        }
+        const chartBtn = e.target.closest('[data-chart-mode]');
+        if (chartBtn) {
+          chartMode = chartBtn.dataset.chartMode;
+          document.querySelectorAll('[data-chart-mode]').forEach(b => {
+            b.setAttribute('aria-pressed', b === chartBtn ? 'true' : 'false');
+          });
+          renderChart();
+        }
+      });
+
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        searchInput.value = '';
+        lastQuery = '';
+        resultsTitle.textContent = 'Search Results';
+        resultsLatencyBadge.hidden = true;
+        resultsContainer.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Type a query above or click a quick chip to run BM25 ranking, Boolean retrieval, or exact phrase search.</div>';
+        searchInput.focus();
+      });
+
+      document.getElementById('refresh-corpus-btn').addEventListener('click', loadStats);
+      trieProbeInput.addEventListener('input', () => probeTrie(trieProbeInput.value.trim()));
+
+      // Mobile Navigation Drawer (<dialog>)
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      const drawerOpenBtn = document.getElementById('drawer-open');
+      const drawerCloseBtn = document.getElementById('drawer-close');
+      drawerOpenBtn.addEventListener('click', () => {
+        mobileDrawer.showModal();
+        drawerOpenBtn.setAttribute('aria-expanded', 'true');
+      });
+      drawerCloseBtn.addEventListener('click', () => mobileDrawer.close());
+      mobileDrawer.addEventListener('close', () => {
+        drawerOpenBtn.setAttribute('aria-expanded', 'false');
+      });
+      mobileDrawer.addEventListener('click', (e) => {
+        if (e.target === mobileDrawer) mobileDrawer.close();
+      });
+
+      // Add Document Modal (<dialog>)
+      const addDialog = document.getElementById('add-doc-dialog');
+      const openAddModal = () => addDialog.showModal();
+      ['open-add-modal-top', 'open-add-modal-results', 'add-slot-btn', 'sidebar-add-doc'].forEach(id => {
+        document.getElementById(id).addEventListener('click', openAddModal);
+      });
+      document.getElementById('close-add-modal').addEventListener('click', () => addDialog.close());
+      document.getElementById('cancel-add-modal').addEventListener('click', () => addDialog.close());
+
+      document.getElementById('add-doc-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const docPath = document.getElementById('doc-path-input').value.trim();
+        const content = document.getElementById('doc-content-input').value;
+        if (!docPath || !content.trim()) return;
+
+        try {
+          const res = await fetch('/api/documents', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: docPath, content })
+          });
+          if (res.ok) {
+            addDialog.close();
+            document.getElementById('add-doc-form').reset();
+            await loadStats();
+            const firstToken = content.trim().split(/\s+/)[0].replace(/[^a-zA-Z0-9_]/g, '');
+            if (firstToken) {
+              searchInput.value = firstToken;
+              await performSearch(firstToken);
+            }
+          }
+        } catch (_) {}
+      });
+
+      // Initial load
+      renderChart();
+      loadStats();
+    })();
   </script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 #include "index/index_writer.hpp"
+#include "index/index_reader.hpp"
 #include <fstream>
 #include <iostream>
 #include <algorithm>
@@ -12,11 +13,31 @@
 #endif
 
 static bool make_directory(const std::string& path) {
+    if (path.empty()) return true;
+    std::string current;
+    for (size_t i = 0; i < path.size(); ++i) {
+        char c = path[i];
+        current.push_back(c);
+        bool is_sep = (c == '/' || c == '\\');
+        if (is_sep || i + 1 == path.size()) {
+            // Skip Windows drive root like "D:" or "D:\"
+            if (current.size() <= 3 && current.find(':') != std::string::npos) {
+                continue;
+            }
+            std::string dir = is_sep && current.size() > 1 ? current.substr(0, current.size() - 1) : current;
+            if (dir.empty()) continue;
 #ifdef _WIN32
-    return CreateDirectoryA(path.c_str(), NULL) || GetLastError() == ERROR_ALREADY_EXISTS;
+            if (!CreateDirectoryA(dir.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) {
+                if (i + 1 == path.size()) return false;
+            }
 #else
-    return mkdir(path.c_str(), 0755) == 0 || errno == EEXIST;
+            if (mkdir(dir.c_str(), 0755) != 0 && errno != EEXIST) {
+                if (i + 1 == path.size()) return false;
+            }
 #endif
+        }
+    }
+    return true;
 }
 
 IndexWriter::IndexWriter(std::string index_dir)
@@ -25,6 +46,23 @@ IndexWriter::IndexWriter(std::string index_dir)
 void IndexWriter::clear() {
     doc_table_.clear();
     memory_index_.clear();
+    doc_definitions_.clear();
+}
+
+void IndexWriter::import_from(IndexReader& reader) {
+    clear();
+    auto docs = reader.get_all_documents();
+    for (const auto& d : docs) {
+        doc_table_.push_back({d.id, d.path, d.length, d.timestamp});
+        const auto& defs = reader.get_doc_definitions(d.id);
+        if (!defs.empty()) {
+            doc_definitions_[d.id] = defs;
+        }
+    }
+    auto terms = reader.get_all_terms();
+    for (const auto& term : terms) {
+        memory_index_[term] = reader.get_postings(term);
+    }
 }
 
 void IndexWriter::add_document(doc_id_t doc_id, const std::string& path, 
@@ -34,6 +72,10 @@ void IndexWriter::add_document(doc_id_t doc_id, const std::string& path,
 
     for (const auto& token : tokens) {
         if (token.text.empty()) continue;
+
+        if (token.is_code_definition) {
+            doc_definitions_[doc_id].insert(token.text);
+        }
 
         auto& postings = memory_index_[token.text];
         if (postings.empty() || postings.back().doc_id != doc_id) {
@@ -136,6 +178,33 @@ bool IndexWriter::commit() {
             dict_out.write(reinterpret_cast<const char*>(&doc_freq), sizeof(doc_freq));
             dict_out.write(reinterpret_cast<const char*>(&offset), sizeof(offset));
             dict_out.write(reinterpret_cast<const char*>(&byte_len), sizeof(byte_len));
+        }
+    }
+
+    // 3. Serialize optional code-definition metadata (defs.bin)
+    {
+        std::string defs_path = index_dir_ + "/defs.bin";
+        std::ofstream defs_out(defs_path, std::ios::binary);
+        if (!defs_out.is_open()) return false;
+
+        uint32_t magic = MAGIC_BYTES;
+        uint16_t version = FORMAT_VERSION;
+        uint32_t doc_def_count = static_cast<uint32_t>(doc_definitions_.size());
+
+        defs_out.write(reinterpret_cast<const char*>(&magic), sizeof(magic));
+        defs_out.write(reinterpret_cast<const char*>(&version), sizeof(version));
+        defs_out.write(reinterpret_cast<const char*>(&doc_def_count), sizeof(doc_def_count));
+
+        for (const auto& pair : doc_definitions_) {
+            doc_id_t id = pair.first;
+            uint32_t term_cnt = static_cast<uint32_t>(pair.second.size());
+            defs_out.write(reinterpret_cast<const char*>(&id), sizeof(id));
+            defs_out.write(reinterpret_cast<const char*>(&term_cnt), sizeof(term_cnt));
+            for (const auto& t : pair.second) {
+                uint16_t tlen = static_cast<uint16_t>(t.size());
+                defs_out.write(reinterpret_cast<const char*>(&tlen), sizeof(tlen));
+                defs_out.write(t.data(), tlen);
+            }
         }
     }
 

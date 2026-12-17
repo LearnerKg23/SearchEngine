@@ -10,12 +10,14 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <unordered_map>
 
 struct SearchResult {
     doc_id_t doc_id;
     std::string path;
     float score;
     std::string snippet;
+    bool is_definition = false;
 };
 
 class SearchEngine {
@@ -43,7 +45,11 @@ public:
     void delete_document(doc_id_t doc_id);
 
     uint32_t total_documents() const;
+    uint32_t deleted_documents() const;
+    double average_doc_length() const;
     size_t vocabulary_size() const;
+    std::vector<DocumentRecord> list_documents() const;
+    doc_id_t next_doc_id() const;
 
 private:
     std::string index_dir_;
@@ -57,7 +63,10 @@ private:
     std::unique_ptr<Manifest> manifest_;
 
     bool is_loaded_ = false;
+    bool writer_hydrated_ = false;
+    std::unordered_map<doc_id_t, std::string> inline_contents_;
 
-    std::string extract_snippet(const std::string& filepath, 
-                                const std::vector<uint32_t>& positions) const;
+    std::string extract_snippet(const std::string& filepath,
+                                doc_id_t doc_id,
+                                const std::vector<std::string>& query_terms) const;
 };

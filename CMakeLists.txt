@@ -64,3 +64,7 @@ add_executable(test_incremental tests/test_incremental.cpp
     src/tokenizer.cpp src/index_writer.cpp src/index_reader.cpp 
     src/manifest.cpp src/boolean_retriever.cpp)
 add_test(NAME test_incremental COMMAND test_incremental)
+
+add_executable(test_engine tests/test_engine.cpp)
+target_link_libraries(test_engine PRIVATE search_engine_core)
+add_test(NAME test_engine COMMAND test_engine)

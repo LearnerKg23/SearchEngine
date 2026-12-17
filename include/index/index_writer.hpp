@@ -3,7 +3,10 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
+#include <unordered_set>
 #include <cstdint>
+
+class IndexReader;
 
 class IndexWriter {
 public:
@@ -15,6 +18,9 @@ public:
 
     // Flushes in-memory index to binary files: dict.bin, postings.bin, and docs.bin
     bool commit();
+
+    // Hydrates writer state from an existing opened IndexReader for incremental commits
+    void import_from(IndexReader& reader);
 
     // Discards in-memory accumulation buffer
     void clear();
@@ -38,4 +44,6 @@ private:
     std::vector<DocEntry> doc_table_;
     // In-memory inverted index: term -> list of postings
     std::unordered_map<std::string, std::vector<Posting>> memory_index_;
+    // Code-definition terms per document (doc_id -> set of normalized terms)
+    std::unordered_map<doc_id_t, std::unordered_set<std::string>> doc_definitions_;
 };

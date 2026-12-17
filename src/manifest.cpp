@@ -72,6 +72,7 @@ bool Manifest::load() {
 
 Manifest::FileStatus Manifest::check_file(const std::string& path, uint64_t size, 
                                           uint64_t mtime, uint64_t hash) const {
+    (void)mtime;
     auto it = entries_.find(path);
     if (it == entries_.end()) {
         return FileStatus::NEW;

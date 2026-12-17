@@ -1,4 +1,5 @@
 #include "index/index_reader.hpp"
+#include <algorithm>
 #include <iostream>
 
 IndexReader::IndexReader(std::string index_dir)
@@ -14,6 +15,7 @@ void IndexReader::close() {
     }
     dictionary_.clear();
     doc_table_.clear();
+    doc_definitions_.clear();
     total_docs_ = 0;
     avg_doc_length_ = 0.0;
     is_open_ = false;
@@ -102,6 +104,36 @@ bool IndexReader::open() {
         return false;
     }
 
+    // 4. Read optional defs.bin (code definitions)
+    {
+        std::string defs_path = index_dir_ + "/defs.bin";
+        std::ifstream defs_in(defs_path, std::ios::binary);
+        if (defs_in.is_open()) {
+            uint32_t magic = 0;
+            uint16_t version = 0;
+            defs_in.read(reinterpret_cast<char*>(&magic), sizeof(magic));
+            defs_in.read(reinterpret_cast<char*>(&version), sizeof(version));
+            if (magic == MAGIC_BYTES && version == FORMAT_VERSION) {
+                uint32_t doc_def_count = 0;
+                defs_in.read(reinterpret_cast<char*>(&doc_def_count), sizeof(doc_def_count));
+                for (uint32_t i = 0; i < doc_def_count; ++i) {
+                    doc_id_t id = 0;
+                    uint32_t term_cnt = 0;
+                    defs_in.read(reinterpret_cast<char*>(&id), sizeof(id));
+                    defs_in.read(reinterpret_cast<char*>(&term_cnt), sizeof(term_cnt));
+                    auto& set = doc_definitions_[id];
+                    for (uint32_t j = 0; j < term_cnt; ++j) {
+                        uint16_t tlen = 0;
+                        defs_in.read(reinterpret_cast<char*>(&tlen), sizeof(tlen));
+                        std::string t(tlen, '\0');
+                        defs_in.read(&t[0], tlen);
+                        set.insert(std::move(t));
+                    }
+                }
+            }
+        }
+    }
+
     is_open_ = true;
     return true;
 }
@@ -117,6 +149,9 @@ uint32_t IndexReader::get_doc_frequency(const std::string& term) const {
 }
 
 std::vector<Posting> IndexReader::get_postings(const std::string& term) {
+#ifndef _WIN32
+    std::lock_guard<std::mutex> lock(postings_mutex_);
+#endif
     auto it = dictionary_.find(term);
     if (it == dictionary_.end() || !postings_stream_.is_open()) {
         return {};
@@ -125,22 +160,27 @@ std::vector<Posting> IndexReader::get_postings(const std::string& term) {
     const TermRecord& rec = it->second;
     postings_stream_.clear(); // Clear any eof/error flags before seek
     postings_stream_.seekg(static_cast<std::streamoff>(rec.postings_offset), std::ios::beg);
+    if (!postings_stream_) {
+        return {};
+    }
 
     std::vector<Posting> postings;
     postings.reserve(rec.doc_frequency);
 
     for (uint32_t i = 0; i < rec.doc_frequency; ++i) {
         Posting p;
-        postings_stream_.read(reinterpret_cast<char*>(&p.doc_id), sizeof(p.doc_id));
-        postings_stream_.read(reinterpret_cast<char*>(&p.term_frequency), sizeof(p.term_frequency));
+        if (!postings_stream_.read(reinterpret_cast<char*>(&p.doc_id), sizeof(p.doc_id))) break;
+        if (!postings_stream_.read(reinterpret_cast<char*>(&p.term_frequency), sizeof(p.term_frequency))) break;
 
         uint32_t pos_count = 0;
-        postings_stream_.read(reinterpret_cast<char*>(&pos_count), sizeof(pos_count));
+        if (!postings_stream_.read(reinterpret_cast<char*>(&pos_count), sizeof(pos_count))) break;
 
         if (pos_count > 0) {
             p.positions.resize(pos_count);
-            postings_stream_.read(reinterpret_cast<char*>(p.positions.data()), 
-                                 pos_count * sizeof(uint32_t));
+            if (!postings_stream_.read(reinterpret_cast<char*>(p.positions.data()),
+                                       pos_count * sizeof(uint32_t))) {
+                break;
+            }
         }
 
         postings.push_back(std::move(p));
@@ -174,4 +214,39 @@ std::vector<std::string> IndexReader::get_all_terms() const {
         terms.push_back(pair.first);
     }
     return terms;
+}
+
+std::vector<doc_id_t> IndexReader::get_all_doc_ids() const {
+    std::vector<doc_id_t> ids;
+    ids.reserve(doc_table_.size());
+    for (const auto& pair : doc_table_) {
+        ids.push_back(pair.first);
+    }
+    std::sort(ids.begin(), ids.end());
+    return ids;
+}
+
+std::vector<DocumentRecord> IndexReader::get_all_documents() const {
+    std::vector<DocumentRecord> docs;
+    docs.reserve(doc_table_.size());
+    for (const auto& pair : doc_table_) {
+        docs.push_back({pair.first, pair.second.path, pair.second.length, pair.second.timestamp});
+    }
+    std::sort(docs.begin(), docs.end(), [](const DocumentRecord& a, const DocumentRecord& b) {
+        return a.id < b.id;
+    });
+    return docs;
+}
+
+bool IndexReader::is_code_definition(doc_id_t doc_id, const std::string& term) const {
+    auto it = doc_definitions_.find(doc_id);
+    if (it == doc_definitions_.end()) return false;
+    return it->second.find(term) != it->second.end();
+}
+
+const std::unordered_set<std::string>& IndexReader::get_doc_definitions(doc_id_t doc_id) const {
+    static const std::unordered_set<std::string> empty;
+    auto it = doc_definitions_.find(doc_id);
+    if (it == doc_definitions_.end()) return empty;
+    return it->second;
 }
