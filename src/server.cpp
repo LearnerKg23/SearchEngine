@@ -126,6 +126,7 @@ std::string extract_json_string(const std::string& body, const std::string& key)
 void send_response(socket_t client_sock, const std::string& status, const std::string& content_type, const std::string& body) {
     std::string header = "HTTP/1.1 " + status + "\r\n"
                          "Content-Type: " + content_type + "\r\n"
+                         "Cache-Control: no-store, no-cache, must-revalidate\r\n"
                          "Access-Control-Allow-Origin: *\r\n"
                          "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
                          "Access-Control-Allow-Headers: Content-Type\r\n"

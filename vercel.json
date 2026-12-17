@@ -2,8 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "web",
   "functions": {
-    "api/*.js": {
+    "api/index.js": {
       "includeFiles": "{include/**,src/**,milestones/**,README.md}"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:route",
+      "destination": "/api/index?route=:route"
+    }
+  ]
 }

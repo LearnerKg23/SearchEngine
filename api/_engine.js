@@ -311,7 +311,7 @@ class AutocompleteTrie {
 }
 
 class ServerlessSearchEngine {
-  constructor() {
+  constructor(seedBase = true) {
     this.docs = new Map();       // docId -> { docId, path, length, timestamp, content }
     this.pathToId = new Map();
     this.index = new Map();      // term -> Posting[]
@@ -322,7 +322,9 @@ class ServerlessSearchEngine {
     this.avgdl = 0;
     this.k1 = 1.2;
     this.b = 0.75;
-    this._seedCorpus();
+    if (seedBase) {
+      this._seedCorpus();
+    }
   }
 
   addDocument(docId, docPath, timestamp, content) {
@@ -710,10 +712,48 @@ class ServerlessSearchEngine {
   }
 }
 
-let singleton = null;
-function getEngine() {
-  if (!singleton) singleton = new ServerlessSearchEngine();
-  return singleton;
+let baseSingleton = null;
+function getBaseEngine() {
+  if (!baseSingleton) baseSingleton = new ServerlessSearchEngine(true);
+  return baseSingleton;
 }
 
-module.exports = { getEngine };
+function getEngineWithDelta(delta) {
+  const base = getBaseEngine();
+  const added = Array.isArray(delta?.added) ? delta.added : [];
+  const deleted = Array.isArray(delta?.deleted) ? delta.deleted : [];
+  if (added.length === 0 && deleted.length === 0) {
+    return base;
+  }
+
+  const clone = new ServerlessSearchEngine(false);
+  clone.nextId = base.nextId;
+  for (const [id, d] of base.docs.entries()) {
+    clone.docs.set(id, d);
+  }
+  for (const [p, id] of base.pathToId.entries()) {
+    clone.pathToId.set(p, id);
+  }
+  for (const [term, postings] of base.index.entries()) {
+    clone.index.set(term, postings.slice());
+  }
+  for (const [id, defSet] of base.defs.entries()) {
+    clone.defs.set(id, new Set(defSet));
+  }
+  for (const item of added) {
+    if (item && typeof item.path === 'string' && typeof item.content === 'string') {
+      const id = clone.nextId++;
+      clone.addDocument(id, item.path, item.timestamp || Math.floor(Date.now() / 1000), item.content);
+    }
+  }
+  for (const id of deleted) {
+    const numId = Number(id);
+    if (Number.isFinite(numId) && clone.docs.has(numId)) {
+      clone.tombstones.add(numId);
+    }
+  }
+  clone.finalize();
+  return clone;
+}
+
+module.exports = { getEngine: getBaseEngine, getEngineWithDelta };

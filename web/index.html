@@ -200,6 +200,8 @@
       gap: 8px;
       font-size: 0.75rem;
       color: var(--text-muted);
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .nav-btn[aria-current="page"] .nav-btn-right {
@@ -210,9 +212,10 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
       font-weight: 600;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: var(--radius-pill);
       background: rgba(24, 32, 44, 0.05);
+      white-space: nowrap;
     }
 
     .nav-btn[aria-current="page"] .nav-count {
@@ -1689,7 +1692,7 @@
       // Fetch Index Stats & Populate Corpus Explorer
       async function loadStats() {
         try {
-          const res = await fetch('/api/stats');
+          const res = await fetch('/api/stats', { cache: 'no-store' });
           if (!res.ok) return;
           const data = await res.json();
 
@@ -1752,7 +1755,7 @@
 
         try {
           const k = encodeURIComponent(kSelect.value || '10');
-          const res = await fetch(`/api/search?q=${encodeURIComponent(clean)}&k=${k}`);
+          const res = await fetch(`/api/search?q=${encodeURIComponent(clean)}&k=${k}`, { cache: 'no-store' });
           const data = await res.json();
 
           const lat = Number(data.latency_ms || 0);
@@ -1813,7 +1816,7 @@
           return;
         }
         try {
-          const res = await fetch(`/api/autocomplete?prefix=${encodeURIComponent(prefix)}&limit=10`);
+          const res = await fetch(`/api/autocomplete?prefix=${encodeURIComponent(prefix)}&limit=10`, { cache: 'no-store' });
           const data = await res.json();
           const list = data.suggestions || [];
           trieProbeResults.innerHTML = list.length
