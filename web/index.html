@@ -193,6 +193,9 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .nav-btn-right {
@@ -1139,7 +1142,7 @@
               <button type="button" class="nav-btn" data-view="console" aria-current="page">
                 <span class="nav-btn-left">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                  <span>Search Console</span>
+                  <span>Search</span>
                 </span>
                 <span class="nav-btn-right"><span class="nav-count" id="nav-doc-count">--</span><span>›</span></span>
               </button>
@@ -1148,7 +1151,7 @@
               <button type="button" class="nav-btn" data-view="corpus">
                 <span class="nav-btn-left">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  <span>Corpus Explorer</span>
+                  <span>Documents</span>
                 </span>
                 <span class="nav-btn-right"><span class="nav-count" id="nav-del-count">0 del</span><span>›</span></span>
               </button>
@@ -1157,7 +1160,7 @@
               <button type="button" class="nav-btn" data-view="trie">
                 <span class="nav-btn-left">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                  <span>Trie Autocomplete</span>
+                  <span>Autocomplete</span>
                 </span>
                 <span class="nav-btn-right"><span class="nav-count" id="nav-vocab-count">--</span><span>›</span></span>
               </button>
@@ -1175,43 +1178,16 @@
         </div>
 
         <div class="nav-group" style="margin-top: 18px;">
-          <div class="nav-group-label">Query Tools</div>
+          <div class="nav-group-label">Project</div>
           <ul class="nav-list">
             <li>
-              <button type="button" class="nav-btn" data-preset="search AND engine">
-                <span class="nav-btn-left"><span>Boolean AND / OR</span></span>
+              <a href="https://github.com/LearnerKg23/SearchEngine" target="_blank" rel="noopener noreferrer" class="nav-btn" style="text-decoration: none;">
+                <span class="nav-btn-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                  <span>GitHub</span>
+                </span>
                 <span class="nav-btn-right"><span>›</span></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="nav-btn" data-preset="&quot;binary search&quot;">
-                <span class="nav-btn-left"><span>Exact Phrase</span></span>
-                <span class="nav-btn-right"><span>›</span></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="nav-btn" data-preset="parseHttpRequest">
-                <span class="nav-btn-left"><span>Code Identifiers</span></span>
-                <span class="nav-btn-right"><span>›</span></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="nav-btn" id="sidebar-add-doc">
-                <span class="nav-btn-left"><span>Ingest Document</span></span>
-                <span class="nav-btn-right"><span>+</span></span>
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        <div class="nav-group" style="margin-top: 18px;">
-          <div class="nav-group-label">Documentation &amp; API</div>
-          <ul class="nav-list">
-            <li>
-              <button type="button" class="nav-btn" data-view="api">
-                <span class="nav-btn-left"><span>REST API &amp; Architecture</span></span>
-                <span class="nav-btn-right"><span>›</span></span>
-              </button>
+              </a>
             </li>
           </ul>
         </div>
@@ -1229,11 +1205,10 @@
       </div>
       <nav aria-label="Mobile">
         <ul class="nav-list" id="mobile-nav-list">
-          <li><button type="button" class="nav-btn" data-view="console">Search Console</button></li>
-          <li><button type="button" class="nav-btn" data-view="corpus">Corpus Explorer</button></li>
-          <li><button type="button" class="nav-btn" data-view="trie">Trie Autocomplete</button></li>
+          <li><button type="button" class="nav-btn" data-view="console">Search</button></li>
+          <li><button type="button" class="nav-btn" data-view="corpus">Documents</button></li>
+          <li><button type="button" class="nav-btn" data-view="trie">Autocomplete</button></li>
           <li><button type="button" class="nav-btn" data-view="analytics">Benchmarks</button></li>
-          <li><button type="button" class="nav-btn" data-view="api">REST API &amp; Architecture</button></li>
         </ul>
       </nav>
     </dialog>
@@ -1249,7 +1224,7 @@
               <line x1="3" y1="18" x2="21" y2="18"></line>
             </svg>
           </button>
-          <h1 class="page-title" id="view-heading">Search Console</h1>
+          <h1 class="page-title" id="view-heading">Search</h1>
         </div>
 
         <div class="topbar-actions">
@@ -1492,29 +1467,6 @@
           </article>
         </div>
       </section>
-
-      <section id="panel-api" class="results-section" hidden>
-        <div class="results-toolbar">
-          <h2 class="section-title">REST API &amp; Systems Architecture</h2>
-        </div>
-        <div class="results-grid">
-          <article class="dash-card">
-            <div class="card-label-group"><span>GET /api/search</span></div>
-            <pre class="snippet-box" tabindex="0"><code>GET /api/search?q=parseHttpRequest&amp;k=10</code></pre>
-            <div class="metric-sub">Two-pointer boolean retrieval + phrase matching + BM25 Min-Heap Top-K.</div>
-          </article>
-          <article class="dash-card">
-            <div class="card-label-group"><span>GET /api/autocomplete</span></div>
-            <pre class="snippet-box" tabindex="0"><code>GET /api/autocomplete?prefix=par&amp;limit=5</code></pre>
-            <div class="metric-sub">In-memory Prefix Trie returning frequency-ordered completions.</div>
-          </article>
-          <article class="dash-card">
-            <div class="card-label-group"><span>POST /api/documents &amp; /api/delete</span></div>
-            <pre class="snippet-box" tabindex="0"><code>POST /api/documents {"path":"...","content":"..."}</code></pre>
-            <div class="metric-sub">Live document ingestion and O(1) Tombstone soft deletion.</div>
-          </article>
-        </div>
-      </section>
     </main>
   </div>
 
@@ -1572,15 +1524,13 @@
         console: document.getElementById('panel-console'),
         corpus: document.getElementById('panel-corpus'),
         trie: document.getElementById('panel-trie'),
-        analytics: document.getElementById('panel-analytics'),
-        api: document.getElementById('panel-api')
+        analytics: document.getElementById('panel-analytics')
       };
       const viewTitles = {
-        console: 'Search Console',
-        corpus: 'Corpus Explorer',
-        trie: 'Trie Autocomplete',
-        analytics: 'Benchmarks & Latency',
-        api: 'REST API & Architecture'
+        console: 'Search',
+        corpus: 'Documents',
+        trie: 'Autocomplete',
+        analytics: 'Benchmarks'
       };
 
       let debounceTimer = null;
@@ -1988,8 +1938,9 @@
       // Add Document Modal (<dialog>)
       const addDialog = document.getElementById('add-doc-dialog');
       const openAddModal = () => addDialog.showModal();
-      ['open-add-modal-top', 'open-add-modal-results', 'add-slot-btn', 'sidebar-add-doc'].forEach(id => {
-        document.getElementById(id).addEventListener('click', openAddModal);
+      ['open-add-modal-top', 'open-add-modal-results', 'add-slot-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', openAddModal);
       });
       document.getElementById('close-add-modal').addEventListener('click', () => addDialog.close());
       document.getElementById('cancel-add-modal').addEventListener('click', () => addDialog.close());
